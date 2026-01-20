@@ -1,3 +1,5 @@
+import copy
+
 from opendbc.car.mazda.values import Buttons, MazdaFlags
 
 
@@ -62,29 +64,47 @@ def create_steering_control(packer, CP, frame, apply_torque, lkas):
   return packer.make_can_msg("CAM_LKAS", 0, values)
 
 
-def create_alert_command(packer, cam_msg: dict, ldw: bool, steer_required: bool):
-  values = {s: cam_msg[s] for s in [
-    "LINE_VISIBLE",
-    "LINE_NOT_VISIBLE",
-    "LANE_LINES",
-    "BIT1",
-    "BIT2",
-    "BIT3",
-    "NO_ERR_BIT",
-    "S1",
-    "S1_HBEAM",
-  ]}
+# MODIFIED: Added new_steer and lat_active parameters for TJA support (from Jafaral TJA)
+def create_alert_command(packer, cam_msg: dict, ldw: bool, steer_required: bool,
+                          new_steer: int = 0, lat_active: bool = False):
+  # Copy all values from camera message (TJA approach)
+  values = copy.copy(cam_msg)
+
+  # ADDED: TJA (Traffic Jam Assist) state machine (from Jafaral TJA)
+  # This communicates the lateral assist state to the car's instrument cluster
+  # TJA values:
+  #   2 = cruise not active / lateral not active
+  #   3 = TJA active but not steering (e.g., standstill, waiting)
+  #   4 = TJA active and steering
+  if lat_active:
+    if new_steer == 0:
+      tja = 3  # Lateral active, no steer command (standstill/waiting)
+    else:
+      tja = 4  # Lateral active, actively steering
+  else:
+    tja = 2  # Lateral not active
+
   values.update({
-    # TODO: what's the difference between all these? do we need to send all?
+    # Hands on wheel warnings
     "HANDS_WARN_3_BITS": 0b111 if steer_required else 0,
     "HANDS_ON_STEER_WARN": steer_required,
     "HANDS_ON_STEER_WARN_2": steer_required,
 
-    # TODO: right lane works, left doesn't
-    # TODO: need to do something about L/R
+    # Lane departure warnings
     "LDW_WARN_LL": 0,
     "LDW_WARN_RL": 0,
+
+    # ADDED: TJA signals for stop-and-go support (from Jafaral TJA)
+    "TJA_TRANSITION": 3 if tja == 3 else 0,
+    "TJA": tja,
+
+    # ADDED: Dynamic line visibility based on TJA state (from Jafaral TJA)
+    # When TJA is not active, show no lines; when active, show lines
+    "LINE_VISIBLE": 0 if tja == 2 else 1,
+    "LINE_NOT_VISIBLE": 1 if tja == 2 else 0,
+    "LANE_LINES": 1 if tja == 2 else 2,
   })
+
   return packer.make_can_msg("CAM_LANEINFO", 0, values)
 
 

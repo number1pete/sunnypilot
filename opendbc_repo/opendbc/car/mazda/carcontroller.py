@@ -51,10 +51,12 @@ class CarController(CarControllerBase, IntelligentCruiseButtonManagementInterfac
     # send HUD alerts
     if self.frame % 50 == 0:
       ldw = CC.hudControl.visualAlert == VisualAlert.ldw
-      steer_required = CC.hudControl.visualAlert == VisualAlert.steerRequired
-      # TODO: find a way to silence audible warnings so we can add more hud alerts
-      steer_required = steer_required and CS.lkas_allowed_speed
-      can_sends.append(mazdacan.create_alert_command(self.packer, CS.cam_laneinfo, ldw, steer_required))
+      # MODIFIED: Use steerFaultTemporary directly instead of visual alert check (from Jafaral)
+      # This properly shows the "hands on wheel" warning when the car detects no driver input
+      steer_required = CS.out.steerFaultTemporary
+      # MODIFIED: Pass apply_torque and latActive to create_alert_command for TJA support
+      can_sends.append(mazdacan.create_alert_command(self.packer, CS.cam_laneinfo, ldw, steer_required,
+                                                      apply_torque, CC.latActive))
 
     # send steering command
     can_sends.append(mazdacan.create_steering_control(self.packer, self.CP,
