@@ -1,130 +1,186 @@
-![](https://user-images.githubusercontent.com/47793918/233812617-beab2e71-57b9-479e-8bff-c3931347ca40.png)
+# Sunnypilot - Mazda Older Models Enabled (Comma 3/3X)
 
-## 🌞 What is sunnypilot?
-[sunnypilot](https://github.com/sunnyhaibin/sunnypilot) is a fork of comma.ai's openpilot, an open source driver assistance system. sunnypilot offers the user a unique driving experience for over 300+ supported car makes and models with modified behaviors of driving assist engagements. sunnypilot complies with comma.ai's safety rules as accurately as possible.
+[![Donate](https://img.shields.io/badge/Donate-PayPal-blue.svg)](https://www.paypal.com/donate?token=ubAD4dCjM1llqsrk_MR7SrP78LA0GfSSGVuK0foctabN0tDg1_BSr_7QZb97pcwo0N4T0ESO16SpSm5X)
 
-## 💭 Join our Community Forum
-Join the official sunnypilot community forum to stay up to date with all the latest features and be a part of shaping the future of sunnypilot!
-* https://community.sunnypilot.ai/
+This branch enables **full steering support** for older Mazda models that are normally restricted to dashcam-only mode in stock sunnypilot.
 
-## Documentation
-https://docs.sunnypilot.ai/ is your one stop shop for everything from features to installation to FAQ about the sunnypilot
+Based on [sunnypilot](https://github.com/sunnypilot/sunnypilot) with Mazda improvements ported from [Jafaral's openpilot branches](https://github.com/Jafaral/openpilot).
 
-## 🚘 Running on a dedicated device in a car
-* A supported device to run this software
-    * a [comma three](https://comma.ai/shop/products/three) or a [C3X](https://comma.ai/shop/comma-3x)
-* This software
-* One of [the 325+ supported cars](https://github.com/sunnypilot/sunnypilot/blob/master/docs/CARS.md). We support Honda, Toyota, Hyundai, Nissan, Kia, Chrysler, Lexus, Acura, Audi, VW, Ford, and more. If your car is not supported but has adaptive cruise control and lane-keeping assist, it's likely able to run sunnypilot.
-* A [car harness](https://comma.ai/shop/products/car-harness) to connect to your car
+---
 
-Detailed instructions for [how to mount the device in a car](https://comma.ai/setup).
+## Which Mazdas Benefit Most?
+
+These models were **previously blocked from steering** and now have full openpilot functionality:
+
+| Model | Years | Status |
+|-------|-------|--------|
+| **Mazda CX-9** | 2016-2020 | **NOW ENABLED** |
+| **Mazda CX-5** | 2017-2021 | **NOW ENABLED** |
+| **Mazda 3** | 2017-2018 | **NOW ENABLED** |
+| **Mazda 6** | 2017-2020 | **NOW ENABLED** |
+
+Models that already worked (also benefit from TJA improvements):
+- Mazda CX-9 2021-2023
+- Mazda CX-5 2022-2025
+
+---
+
+## Important: Steering Wheel Weights Required
+
+**Gen1 Mazdas (2016-2021) have a steering lockout feature** that disables LKAS if no driver torque is detected for 5-30 seconds.
+
+**You MUST use steering wheel weights** to provide constant light torque on the steering wheel. This keeps the car's lockout system from triggering and allows openpilot to maintain steering control.
+
+Without weights, you will experience:
+- Steering disengaging every 5-30 seconds
+- "Hands on wheel" warnings
+- Frustrating engage/disengage cycles
+
+### Lockout Timing by Model
+
+| Model | Lockout Timeout | Weights Needed? |
+|-------|-----------------|-----------------|
+| CX-9 2016-2020 | ~30 seconds | **YES** |
+| CX-5 2017-2021 | 5-10 seconds | **YES** |
+| Mazda 3 2017-2018 | 5-10 seconds | **YES** |
+| Mazda 6 2017-2020 | 5-10 seconds | **YES** |
+| CX-9 2021+ | None | No |
+| CX-5 2022+ | None | No |
+
+---
 
 ## Installation
-Please refer to [Recommended Branches](#recommended-branches) to find your preferred/supported branch. This guide will assume you want to install the latest `staging` branch.
 
-### If you want to use our newest branches (our rewrite)
-> [!TIP]
->You can see the rewrite state on our [rewrite project board](https://github.com/orgs/sunnypilot/projects/2), and to install the new branches, you can use the following links
+### Fresh Install on Comma 3/3X
 
-* sunnypilot not installed or you installed a version before 0.8.17?
-  1. [Factory reset/uninstall](https://github.com/commaai/openpilot/wiki/FAQ#how-can-i-reset-the-device) the previous software if you have another software/fork installed.
-  2. After factory reset/uninstall and upon reboot, select `Custom Software` when given the option.
-  3. Input the installation URL per [Recommended Branches](#recommended-branches). Example: ```https://staging.sunnypilot.ai```.
-  4. Complete the rest of the installation following the onscreen instructions.
+1. Power on your Comma device
+2. When prompted for software, select **Custom Software**
+3. Enter this URL:
+```
+https://github.com/number1pete/sunnypilot.git -b mazda-older-models-enabled-comma-3
+```
 
-* sunnypilot already installed and you installed a version after 0.8.17?
-  1. On the comma three/3X, go to `Settings` ▶️ `Software`.
-  2. At the `Download` option, press `CHECK`. This will fetch the list of latest branches from sunnypilot.
-  3. At the `Target Branch` option, press `SELECT` to open the Target Branch selector.
-  4. Scroll to select the desired branch per  Recommended Branches (see below). Example: `staging`
+### Switch Existing Sunnypilot Install
 
-### Recommended Branches
-|      Branch     |                 Installation URL              |
-|:---------------:|:---------------------------------------------:|
-| `release`       | `https://release.sunnypilot.ai`               |
-| `staging`       | `https://staging.sunnypilot.ai`               |
-|   `dev`         | `https://dev.sunnypilot.ai`                   |
-| `custom-branch` | `https://install.sunnypilot.ai/{branch_name}` |
+SSH into your Comma and run:
+```bash
+cd /data/openpilot
+git remote add custom https://github.com/number1pete/sunnypilot.git
+git fetch custom
+git checkout custom/mazda-older-models-enabled-comma-3
+sudo reboot
+```
 
-> [!TIP]
-> You can use sunnypilot/targetbranch as an install URL. Example: 'sunnypilot/staging'.
+### Clean Install via SSH
+```bash
+cd /data
+rm -rf openpilot
+git clone -b mazda-older-models-enabled-comma-3 https://github.com/number1pete/sunnypilot.git openpilot
+sudo reboot
+```
 
-> [!NOTE]
-> Do you require further assistance with software installation? Join the [sunnypilot community forum](https://community.sunnypilot.ai/new-topic?category=general/qa) and create a topic in the General/Q&A Category channel.
+---
 
+## What's Changed from Stock Sunnypilot
 
-<details>
+### 1. Steering Enabled for All Mazdas
+- Removed dashcam-only restriction for older models
+- All Gen1 Mazdas can now use openpilot steering
 
-<summary>Older legacy branches</summary>
+### 2. Improved Lockout Detection
+- Uses the actual `HANDS_OFF_5_SECONDS` CAN signal from the car
+- Proper model-specific handling (2021+ models have no lockout)
+- Much better engage/disengage behavior
 
-### If you want to use our older legacy branches (*not recommended*)
+### 3. Traffic Jam Assist (TJA) Support
+- Communicates lateral assist state to the car's instrument cluster
+- Improved stop-and-go behavior in traffic
+- Better visual feedback on dash
 
-> [**IMPORTANT**]
-> It is recommended to [re-flash AGNOS](https://flash.comma.ai/) if you intend to downgrade from the new branches.
-> You can still restore the latest sunnylink backup made on the old branches.
+### 4. Safety Parameter Added
+- `STEER_ERROR_MAX = 350` for proper torque limiting
 
-|    Branch    |         Installation URL         |
-|:------------:|:--------------------------------:|
-| `release-c3` | https://release-c3.sunnypilot.ai |
-| `staging-c3` | https://staging-c3.sunnypilot.ai |
-|   `dev-c3`   | https://dev-c3.sunnypilot.ai     |
+---
 
-</details>
+## Modified Files
 
+All changes are in `opendbc_repo/opendbc/car/mazda/`:
 
-## 🎆 Pull Requests
-We welcome both pull requests and issues on GitHub. Bug fixes are encouraged.
+| File | Changes |
+|------|---------|
+| `interface.py` | `dashcamOnly = False` for all models |
+| `values.py` | Added `STEER_ERROR_MAX = 350` |
+| `carstate.py` | `HANDS_OFF_5_SECONDS` signal + model-specific handling |
+| `carcontroller.py` | Improved alert logic + TJA parameters |
+| `mazdacan.py` | TJA state machine for stop-and-go |
 
-Pull requests should be against the most current `master` branch.
+---
 
-## 📊 User Data
+## Support This Project
 
-By default, sunnypilot uploads the driving data to comma servers. You can also access your data through [comma connect](https://connect.comma.ai/).
+If this branch helped you get openpilot working on your Mazda, consider buying me a coffee!
 
-sunnypilot is open source software. The user is free to disable data collection if they wish to do so.
+[![Donate](https://img.shields.io/badge/Donate-PayPal-blue.svg)](https://www.paypal.com/donate?token=ubAD4dCjM1llqsrk_MR7SrP78LA0GfSSGVuK0foctabN0tDg1_BSr_7QZb97pcwo0N4T0ESO16SpSm5X)
 
-sunnypilot logs the road-facing camera, CAN, GPS, IMU, magnetometer, thermal sensors, crashes, and operating system logs.
-The driver-facing camera and microphone are only logged if you explicitly opt-in in settings.
+[**Click Here to Donate via PayPal**](https://www.paypal.com/donate?token=ubAD4dCjM1llqsrk_MR7SrP78LA0GfSSGVuK0foctabN0tDg1_BSr_7QZb97pcwo0N4T0ESO16SpSm5X)
 
-By using this software, you understand that use of this software or its related services will generate certain types of user data, which may be logged and stored at the sole discretion of comma. By accepting this agreement, you grant an irrevocable, perpetual, worldwide right to comma for the use of this data.
+---
+
+## Credits
+
+- **[Jafaral (Jafar Al-Gharaibeh)](https://github.com/Jafaral)** - Original Mazda port maintainer, author of the mazda-c3 and mazda-tja improvements
+- **[Sunnypilot Team](https://github.com/sunnypilot/sunnypilot)** - Base software
+- **[Comma.ai](https://comma.ai)** - Openpilot and hardware
+
+---
+
+## Tested On
+
+- **2019 Mazda CX-9** with **Comma 3X** - Working great!
+
+If you test on another Mazda model, let us know!
+
+---
+
+## Troubleshooting
+
+### Car shows "dashcam mode" or no steering
+- Make sure you installed from this branch, not stock sunnypilot
+- Check that the car is recognized as a Mazda in settings
+
+### Steering keeps disengaging
+- **You need steering wheel weights!** Gen1 Mazdas have lockout protection
+- The car disables steering assist if it doesn't feel driver input
+
+### "Hands on wheel" warning won't stop
+- Adjust your steering wheel weights for more consistent torque
+- Make sure weights aren't slipping
+
+### Car not recognized
+- Your Mazda should be automatically fingerprinted
+- If not, you may need to add your car's firmware to fingerprints.py
+
+---
+
+## References
+
+- [Jafaral's Mazda Setup Guide](https://medium.com/@to.jafar/how-to-setup-openpilot-on-mazda-3eb54c62fdc5)
+- [Comma Mazda Wiki](https://github.com/commaai/openpilot/wiki/Mazda)
+- [Sunnypilot Discord](https://discord.gg/sunnypilot)
+- [Sunnypilot Community Forum](https://community.sunnypilot.ai/)
+
+---
+
+## Disclaimer
+
+**Use at your own risk.** Always keep your hands on the wheel and maintain attention while driving. These modifications are not officially supported by comma.ai or sunnypilot. Steering wheel weights are required for Gen1 Mazdas and you are responsible for ensuring your setup is safe and legal in your jurisdiction.
+
+---
 
 ## Licensing
 
-sunnypilot is released under the [MIT License](LICENSE). This repository includes original work as well as significant portions of code derived from [openpilot by comma.ai](https://github.com/commaai/openpilot), which is also released under the MIT license with additional disclaimers.
+This branch is released under the MIT license, inheriting from openpilot and sunnypilot.
 
-The original openpilot license notice, including comma.ai’s indemnification and alpha software disclaimer, is reproduced below as required:
+Any user of this software shall indemnify and hold harmless Comma.ai, Inc. and its directors, officers, employees, agents, stockholders, affiliates, subcontractors and customers from and against all allegations, claims, actions, suits, demands, damages, liabilities, obligations, losses, settlements, judgments, costs and expenses (including without limitation attorneys' fees and costs) which arise out of, relate to or result from any use of this software by user.
 
-> openpilot is released under the MIT license. Some parts of the software are released under other licenses as specified.
->
-> Any user of this software shall indemnify and hold harmless Comma.ai, Inc. and its directors, officers, employees, agents, stockholders, affiliates, subcontractors and customers from and against all allegations, claims, actions, suits, demands, damages, liabilities, obligations, losses, settlements, judgments, costs and expenses (including without limitation attorneys’ fees and costs) which arise out of, relate to or result from any use of this software by user.
->
-> **THIS IS ALPHA QUALITY SOFTWARE FOR RESEARCH PURPOSES ONLY. THIS IS NOT A PRODUCT.
-> YOU ARE RESPONSIBLE FOR COMPLYING WITH LOCAL LAWS AND REGULATIONS.
-> NO WARRANTY EXPRESSED OR IMPLIED.**
-
-For full license terms, please see the [`LICENSE`](LICENSE) file.
-
-## 💰 Support sunnypilot
-If you find any of the features useful, consider becoming a [sponsor on GitHub](https://github.com/sponsors/sunnyhaibin) to support future feature development and improvements.
-
-
-By becoming a sponsor, you will gain access to exclusive content, early access to new features, and the opportunity to directly influence the project's development.
-
-
-<h3>GitHub Sponsor</h3>
-
-<a href="https://github.com/sponsors/sunnyhaibin">
-  <img src="https://user-images.githubusercontent.com/47793918/244135584-9800acbd-69fd-4b2b-bec9-e5fa2d85c817.png" alt="Become a Sponsor" width="300" style="max-width: 100%; height: auto;">
-</a>
-<br>
-
-<h3>PayPal</h3>
-
-<a href="https://paypal.me/sunnyhaibin0850" target="_blank">
-<img src="https://www.paypalobjects.com/en_US/i/btn/btn_donateCC_LG.gif" alt="PayPal this" title="PayPal - The safer, easier way to pay online!" border="0" />
-</a>
-<br></br>
-
-Your continuous love and support are greatly appreciated! Enjoy 🥰
-
-<span>-</span> Jason, Founder of sunnypilot
+**THIS IS ALPHA QUALITY SOFTWARE FOR RESEARCH PURPOSES ONLY. THIS IS NOT A PRODUCT. YOU ARE RESPONSIBLE FOR COMPLYING WITH LOCAL LAWS AND REGULATIONS. NO WARRANTY EXPRESSED OR IMPLIED.**
