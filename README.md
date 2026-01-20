@@ -55,10 +55,19 @@ Without weights, you will experience:
 
 1. Power on your Comma device
 2. When prompted for software, select **Custom Software**
-3. Enter this URL:
+3. Enter one of these URLs:
+
+**Option A - Shane's Fork Installer (Recommended):**
 ```
-https://github.com/number1pete/sunnypilot.git -b mazda-older-models-enabled-comma-3
+https://smiskol.com/fork/number1pete/mazda-older-models-enabled-comma-3
 ```
+
+**Option B - Comma's Installer:**
+```
+https://installer.comma.ai/number1pete/mazda-older-models-enabled-comma-3
+```
+
+Both URLs work with Comma 3/3X and will clone this branch automatically.
 
 ### Switch Existing Sunnypilot Install
 
