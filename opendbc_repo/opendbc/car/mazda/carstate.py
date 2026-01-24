@@ -22,6 +22,9 @@ class CarState(CarStateBase, CarStateExt):
     self.lkas_allowed_speed = False
     # ADDED: Track LKAS disabled state (from Jafaral TJA)
     self.lkas_disabled = False
+    # ADDED: Track if steering was ever active this drive (for MADS compatibility)
+    # Once True, stays True until ignition cycle reset
+    self.steering_was_active = False
 
     self.distance_button = 0
 
@@ -98,13 +101,6 @@ class CarState(CarStateBase, CarStateExt):
     self.lkas_disabled = cp_cam.vl["CAM_LANEINFO"]["LANE_LINES"] == 0
     ret.invalidLkasSetting = self.lkas_disabled
 
-    if ret.cruiseState.enabled:
-      if not self.lkas_allowed_speed and self.acc_active_last:
-        self.low_speed_alert = True
-      else:
-        self.low_speed_alert = False
-    ret.lowSpeedAlert = self.low_speed_alert
-
     # MODIFIED: Model-specific steerFaultTemporary handling (from Jafaral)
     # Check if LKAS is disabled due to lack of driver torque when all other states indicate
     # it should be enabled (steer lockout). Don't warn until we actually get lkas active
@@ -126,7 +122,33 @@ class CarState(CarStateBase, CarStateExt):
     self.cam_laneinfo = cp_cam.vl["CAM_LANEINFO"]
     ret.steerFaultPermanent = cp_cam.vl["CAM_LKAS"]["ERR_BIT_1"] == 1
 
+    # Call CarStateExt.update() BEFORE low speed alert logic so we have button events
     CarStateExt.update(self, ret, ret_sp, can_parsers)
+
+    # Track if steering was ever active (cruise engaged while above speed threshold)
+    # This is needed for MADS: even if cruise is disabled via brake, MADS may keep steering active
+    if ret.cruiseState.enabled and self.lkas_allowed_speed:
+      self.steering_was_active = True
+
+    # Check for cancel button press - this disables MADS too, so reset steering_was_active
+    # Cancel button = user intentionally disabling all steering assistance
+    for btn in self.button_events:
+      if btn.type == ButtonType.cancel and btn.pressed:
+        self.steering_was_active = False
+
+    # FIXED: Low speed alert logic for MADS compatibility
+    # Show warning when:
+    #   1. Steering was active at some point (cruise was engaged above 28mph), AND
+    #   2. We're currently below the speed threshold
+    # Behavior:
+    #   - Brake press (MADS keeps steering): warning stays visible
+    #   - Cancel button (MADS disabled): warning clears (steering_was_active reset above)
+    #   - Speed goes above threshold: warning clears
+    if self.steering_was_active and not self.lkas_allowed_speed:
+      self.low_speed_alert = True
+    else:
+      self.low_speed_alert = False
+    ret.lowSpeedAlert = self.low_speed_alert
 
     # TODO: add button types for inc and dec
     ret.buttonEvents = [
