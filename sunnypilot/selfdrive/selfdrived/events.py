@@ -226,4 +226,13 @@ EVENTS_SP: dict[int, dict[str, Alert | AlertCallbackType]] = {
       AlertStatus.normal, AlertSize.none,
       Priority.MID, VisualAlert.none, AudibleAlert.prompt, 3.),
   },
+
+  # ADDED: Alert when ACC is disabled via brake but MADS steering continues
+  EventNameSP.madsAccDisabled: {
+    ET.WARNING: Alert(
+      "Cruise Off - Steering Active",
+      "",
+      AlertStatus.normal, AlertSize.small,
+      Priority.LOW, VisualAlert.none, AudibleAlertSP.promptSingleLow, 2.),
+  },
 }

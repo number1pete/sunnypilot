@@ -154,8 +154,11 @@ class ModularAssistiveDrivingSystem:
         if CS.cruiseState.available and not self.selfdrive.CS_prev.cruiseState.available:
           self.events_sp.add(EventNameSP.lkasEnable)
 
+    # Track if cancel button was pressed this frame
+    cancel_pressed = False
     for be in CS.buttonEvents:
       if be.type == ButtonType.cancel:
+        cancel_pressed = True
         if not self.selfdrive.enabled and self.selfdrive.enabled_prev:
           self.events_sp.add(EventNameSP.manualLongitudinalRequired)
       if be.type == ButtonType.lkas and be.pressed and (CS.cruiseState.available or self.allow_always):
@@ -166,6 +169,14 @@ class ModularAssistiveDrivingSystem:
             self.events_sp.add(EventNameSP.lkasDisable)
         else:
           self.events_sp.add(EventNameSP.lkasEnable)
+
+    # ADDED: Chime when ACC disabled via brake but MADS steering continues
+    # Conditions: ACC was on, ACC now off, MADS still enabled, not cancel button,
+    # and steering mode keeps steering active (not PAUSE or DISENGAGE)
+    if (self.selfdrive.enabled_prev and not self.selfdrive.enabled and self.enabled and
+        not cancel_pressed and
+        self.steering_mode_on_brake not in (MadsSteeringModeOnBrake.PAUSE, MadsSteeringModeOnBrake.DISENGAGE)):
+      self.events_sp.add(EventNameSP.madsAccDisabled)
 
     if not CS.cruiseState.available and not self.no_main_cruise:
       self.events.remove(EventName.buttonEnable)
